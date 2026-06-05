@@ -29,8 +29,7 @@ struct TerminalReplayRuntimeTests {
         ]
         let scenario = TerminalReplayScenario(metadata: metadata, events: events)
 
-        let runtime = try TerminalReplayRuntime(scenario: scenario)
-        #expect(runtime != nil)
+        _ = try TerminalReplayRuntime(scenario: scenario)
     }
 
     @Test("runtime rejects invalid scenario")
