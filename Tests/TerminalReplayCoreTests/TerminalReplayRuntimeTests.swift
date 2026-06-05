@@ -120,19 +120,15 @@ struct TerminalReplayRuntimeTests {
 
         let streamA = try #require(runtime.stream(for: "conn-a"))
         streamA.onEvent { event in
-            if let bytes = event.decodedBytes() {
-                if let decoded = String(bytes: bytes, encoding: .utf8) {
-                    recordedA.append(decoded)
-                }
+            if let bytes = event.decodedBytes(), let decoded = String(bytes: bytes, encoding: .utf8) {
+                recordedA.append(decoded)
             }
         }
 
         let streamB = try #require(runtime.stream(for: "conn-b"))
         streamB.onEvent { event in
-            if let bytes = event.decodedBytes() {
-                if let decoded = String(bytes: bytes, encoding: .utf8) {
-                    recordedB.append(decoded)
-                }
+            if let bytes = event.decodedBytes(), let decoded = String(bytes: bytes, encoding: .utf8) {
+                recordedB.append(decoded)
             }
         }
 
@@ -164,15 +160,13 @@ struct TerminalReplayRuntimeTests {
 
         let stream = try #require(runtime.stream(for: "conn-a"))
         stream.onEvent { event in
-            if let bytes = event.decodedBytes() {
-                if let decoded = String(bytes: bytes, encoding: .utf8) {
-                    recorded.append(decoded)
-                }
+            if let bytes = event.decodedBytes(), let decoded = String(bytes: bytes, encoding: .utf8) {
+                recorded.append(decoded)
             }
         }
 
         // Continue replay.
-        while runtime.advanceOneStep() {}
+        try runtime.replayToCompletion()
 
         // Handler attached after step 0 only sees step 1 and beyond.
         #expect(recorded == ["late"])
@@ -282,10 +276,8 @@ struct TerminalReplayRuntimeTests {
 
         let streamA = try #require(runtime.stream(for: "conn-a"))
         streamA.onEvent { event in
-            if let bytes = event.decodedBytes() {
-                if let decoded = String(bytes: bytes, encoding: .utf8) {
-                    observed.append(decoded)
-                }
+            if let bytes = event.decodedBytes(), let decoded = String(bytes: bytes, encoding: .utf8) {
+                observed.append(decoded)
             }
 
             if event.step == 0 {
@@ -360,18 +352,14 @@ struct TerminalReplayRuntimeTests {
         let stream = try #require(runtime.stream(for: "conn-a"))
 
         stream.onEvent { event in
-            if let bytes = event.decodedBytes() {
-                if let decoded = String(bytes: bytes, encoding: .utf8) {
-                    primary.append(decoded)
-                }
+            if let bytes = event.decodedBytes(), let decoded = String(bytes: bytes, encoding: .utf8) {
+                primary.append(decoded)
             }
 
             if event.step == 0 {
                 stream.onEvent { nestedEvent in
-                    if let nestedBytes = nestedEvent.decodedBytes() {
-                        if let decoded = String(bytes: nestedBytes, encoding: .utf8) {
-                            late.append(decoded)
-                        }
+                    if let nestedBytes = nestedEvent.decodedBytes(), let decoded = String(bytes: nestedBytes, encoding: .utf8) {
+                        late.append(decoded)
                     }
                 }
             }
@@ -447,7 +435,9 @@ struct TerminalReplayRuntimeMultiConnectionTests {
         let scenario = TerminalReplayScenario(metadata: metadata, events: events)
         let runtime = try TerminalReplayRuntime(scenario: scenario)
 
-        var countA = 0, countB = 0, countC = 0
+        var countA = 0
+        var countB = 0
+        var countC = 0
         let streamA = try #require(runtime.stream(for: "conn-a"))
         let streamB = try #require(runtime.stream(for: "conn-b"))
         let streamC = try #require(runtime.stream(for: "conn-c"))

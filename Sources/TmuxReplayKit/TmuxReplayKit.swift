@@ -185,7 +185,7 @@ public enum TmuxOutputParser {
         }
     }
 
-    public static func parseWindows(_ output: String, separator: String) throws -> [TmuxWindowSnapshot] {
+    public static func parseWindows(_ output: String, separator: String = ":::") throws -> [TmuxWindowSnapshot] {
         let separator = sanitizedSeparator(separator)
         let lines = nonEmptyLines(from: output)
         guard !lines.isEmpty else {
@@ -223,7 +223,7 @@ public enum TmuxOutputParser {
         }
     }
 
-    public static func parseDisplayMessage(_ output: String, separator: String) throws -> TmuxDisplayProjection {
+    public static func parseDisplayMessage(_ output: String, separator: String = ":::") throws -> TmuxDisplayProjection {
         let separator = sanitizedSeparator(separator)
         let trimmed = output.trimmingCharacters(in: .newlines)
         guard !trimmed.isEmpty else {
@@ -252,7 +252,7 @@ public enum TmuxOutputParser {
         )
     }
 
-    public static func parseClients(_ output: String, separator: String) throws -> [TmuxClientSnapshot] {
+    public static func parseClients(_ output: String, separator: String = ":::") throws -> [TmuxClientSnapshot] {
         let separator = sanitizedSeparator(separator)
         let lines = nonEmptyLines(from: output)
         guard !lines.isEmpty else {

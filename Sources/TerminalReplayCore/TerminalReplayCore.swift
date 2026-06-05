@@ -310,15 +310,6 @@ public struct TerminalReplayScenario: Sendable {
     }
 
     private func validateStepOrdering() throws {
-        let globalSteps = events.map(\.step)
-        let expectedGlobalSteps = Array(0 ..< events.count)
-
-        // Check global step contiguity.
-        guard globalSteps == expectedGlobalSteps else {
-            let missing = Set(expectedGlobalSteps).subtracting(globalSteps).sorted()
-            throw TerminalReplayError.nonContiguousGlobalSteps(missing: missing)
-        }
-
         // Check per-connection step uniqueness (steps must not be duplicated within a connection).
         let eventsByConnection = Dictionary(grouping: events, by: { $0.connectionID })
         for (connectionID, connEvents) in eventsByConnection {
@@ -333,6 +324,15 @@ public struct TerminalReplayScenario: Sendable {
             guard duplicates.isEmpty else {
                 throw TerminalReplayError.duplicateConnectionSteps(connectionID: connectionID, steps: Array(Set(duplicates)).sorted())
             }
+        }
+
+        let globalSteps = events.map(\.step)
+        let expectedGlobalSteps = Array(0 ..< events.count)
+
+        // Check global step contiguity.
+        guard globalSteps == expectedGlobalSteps else {
+            let missing = Set(expectedGlobalSteps).subtracting(globalSteps).sorted()
+            throw TerminalReplayError.nonContiguousGlobalSteps(missing: missing)
         }
     }
 
