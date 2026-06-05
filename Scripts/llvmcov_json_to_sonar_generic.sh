@@ -17,6 +17,17 @@ repo_root="$3"
 
 normalize_repo_root() {
   local value="$1"
+  if [[ ! -d "$value" ]]; then
+    echo "invalid repo root: $value" >&2
+    exit 1
+  fi
+
+  if command -v realpath >/dev/null 2>&1; then
+    value="$(realpath "$value")"
+  else
+    value="$(cd "$value" && pwd -P)"
+  fi
+
   while [[ "$value" != "/" && "$value" == */ ]]; do
     value="${value%/}"
   done
